@@ -20,7 +20,9 @@ const FRAGMENT = /* glsl */ `
   uniform float uScroll;
   uniform vec3 uBg;
   uniform vec3 uDeep;
+  uniform vec3 uBody;
   uniform vec3 uAccent;
+  uniform vec3 uCaustic;
   uniform vec3 uFoam;
 
   varying vec2 vUv;
@@ -132,8 +134,8 @@ const FRAGMENT = /* glsl */ `
     float body = smoothstep(0.24, 0.72, f);
 
     vec3 col = mix(uDeep, uBg, smoothstep(0.18, 0.62, f));
-    col = mix(col, uDeep * 1.55, body * 0.55);
-    col += uAccent * caust * 0.75;
+    col = mix(col, uBody, body * 0.55);
+    col += uCaustic * caust * 0.75;
     col += uFoam * pow(caust, 2.0) * 0.35;
 
     col = mix(col, mix(col, uAccent, 0.18), bodyMask * 0.4);
@@ -169,17 +171,20 @@ function readPalette() {
   if (light) {
     return {
       bg: bgVec,
-      deep: [0.42, 0.58, 0.72] as [number, number, number],
+      deep: [0.73, 0.81, 0.89] as [number, number, number],
+      body: [0.89, 0.92, 0.95] as [number, number, number],
       accent: [0.22, 0.36, 0.5] as [number, number, number],
+      caustic: [0.98, 0.99, 1] as [number, number, number],
       foam: [1, 1, 1] as [number, number, number],
     }
   }
   const accent = cssVector("--accent", [0.616, 0.725, 0.824])
-  const deep = cssVector("--accent-deep", [0.09, 0.196, 0.278])
   return {
     bg: bgVec,
-    deep,
+    deep: [0.13, 0.25, 0.36] as [number, number, number],
+    body: [0.18, 0.35, 0.5] as [number, number, number],
     accent,
+    caustic: [0.68, 0.8, 0.9] as [number, number, number],
     foam: [0.9, 0.95, 0.98] as [number, number, number],
   }
 }
@@ -198,7 +203,9 @@ function LiquidPlane({ reduced }: { reduced: boolean }) {
       uScroll: { value: 0 },
       uBg: { value: new THREE.Vector3(...palette.bg) },
       uDeep: { value: new THREE.Vector3(...palette.deep) },
+      uBody: { value: new THREE.Vector3(...palette.body) },
       uAccent: { value: new THREE.Vector3(...palette.accent) },
+      uCaustic: { value: new THREE.Vector3(...palette.caustic) },
       uFoam: { value: new THREE.Vector3(...palette.foam) },
     }
   }, [])
@@ -208,7 +215,9 @@ function LiquidPlane({ reduced }: { reduced: boolean }) {
       const palette = readPalette()
       uniforms.uBg.value.set(...palette.bg)
       uniforms.uDeep.value.set(...palette.deep)
+      uniforms.uBody.value.set(...palette.body)
       uniforms.uAccent.value.set(...palette.accent)
+      uniforms.uCaustic.value.set(...palette.caustic)
       uniforms.uFoam.value.set(...palette.foam)
     }
     sync()
