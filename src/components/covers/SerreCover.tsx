@@ -2,7 +2,7 @@ export default function SerreCover() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#12291c]">
       <img
-        src="/images/serre-plante.jpg"
+        src="images/serre-plante.jpg"
         alt="Plants de tomate cultivés sous serre"
         className="absolute inset-0 h-full w-full object-cover"
         loading="lazy"

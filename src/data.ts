@@ -38,7 +38,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/bryan-kelanjun-guck-ngapmou-b12736434",
   school: "ENSPY — École Nationale Supérieure Polytechnique de Yaoundé",
   availability: "Disponible pour un stage — dès février 2027",
-  cv: "/cv-bryan-jun-guck.pdf",
+  cv: "cv-bryan-jun-guck.pdf",
   github: "https://github.com/junguck",
 }
 
@@ -250,28 +250,28 @@ export const projects: Project[] = [
 // à remplacer par vos propres images dans public/images/.
 export const gallery = [
   {
-    src: "/public/images/IMG_4265 copie.JPG",
+    src: "images/IMG_4265 copie.JPG",
     alt: "Hackaton eGova",
     caption: "Hackaton eGova",
     place: "MINPOSTEL — Yaoundé",
     year: "2026",
   },
   {
-    src: "/public/images/IMG_4104.JPG",
+    src: "images/IMG_4104.JPG",
     alt: "Conference CITS",
     caption: "Conference CITS",
     place: "Palais des congret - yaounde",
     year: "2026",
   },
   {
-    src: "/public/images/IMG_3991.JPG",
+    src: "images/IMG_3991.JPG",
     alt: "Hackaton eGova",
     caption: "Hackaton eGova",
     place: "MINPOSTEL - Yaounde",
     year: "2026",
   },
   {
-    src: "/src/assets/PXL_20261024_090810237_(1)[1].jpg",
+    src: "images/github-devday.jpg",
     alt: "github devday",
     caption: "github devday",
     place: "SOMATEL - yaounde",

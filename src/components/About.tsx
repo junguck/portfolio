@@ -23,7 +23,7 @@ export default function About() {
 
           <div className="portrait-frame mt-2 max-w-[330px] overflow-hidden">
             <img
-              src="/portrait.jpg"
+              src="portrait.jpg"
               alt="Bryan JUN GUCK"
               className="h-[300px] w-full object-cover object-top sm:h-[360px]"
               loading="lazy"

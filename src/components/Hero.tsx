@@ -212,7 +212,7 @@ export default function Hero({ ready }: { ready: boolean }) {
                 >
                   <div className="portrait-frame overflow-hidden">
                     <img
-                      src="/portrait.jpg"
+                      src="portrait.jpg"
                       // alt="Portrait de Bryan JUN GUCK"
                       width={900}
                       height={992}
