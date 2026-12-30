@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08090b" />
+    <meta
+      name="description"
+      content="Portfolio de Bryan JUN GUCK, élève ingénieur en IA à l'ENSPY. Développement web, design d'interfaces, 3D et motion design."
+    />
+    <title>Bryan JUN GUCK, version simple</title>
+    <link rel="canonical" href="https://junguck.is-a.dev/simple/" />
+    <meta property="og:title" content="Bryan JUN GUCK, développeur et créatif numérique" />
+    <meta property="og:image" content="https://junguck.is-a.dev/og.jpg" />
+    <script>
+      try {
+        var stored = localStorage.getItem("theme")
+        var light = stored ? stored === "light" : window.matchMedia("(prefers-color-scheme: light)").matches
+        if (light) document.documentElement.classList.add("light")
+        document.documentElement.style.colorScheme = light ? "light" : "dark"
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/simple/src/main.tsx"></script>
+  </body>
+</html>

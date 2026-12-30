@@ -2,26 +2,28 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Bryan JUN GUCK, développeur et créatif numérique à Yaoundé</title>
+    <meta name="description" content="Portfolio de Bryan JUN GUCK, élève ingénieur en IA à l'ENSPY. Sites, applications, jeux, IA et scènes 3D : derrière chaque porte, un projet." />
+    <meta name="theme-color" content="#ecebe9" />
+    <link rel="canonical" href="https://junguck.is-a.dev/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08090b" />
-    <meta
-      name="description"
-      content="Portfolio de Bryan JUN GUCK — élève ingénieur en IA à l'ENSPY. Développement web, design d'interfaces, 3D et motion design."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap"
-      rel="stylesheet"
-    />
-    <title>Bryan JUN GUCK — Développeur &amp; Créatif numérique</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://junguck.is-a.dev/" />
+    <meta property="og:title" content="Bryan JUN GUCK, développeur et créatif numérique" />
+    <meta property="og:description" content="Sites, applications, jeux, IA et scènes 3D : derrière chaque porte, un projet." />
+    <meta property="og:image" content="https://junguck.is-a.dev/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       try {
-        var stored = localStorage.getItem("theme")
-        var light = stored ? stored === "light" : window.matchMedia("(prefers-color-scheme: light)").matches
-        if (light) document.documentElement.classList.add("light")
-        document.documentElement.style.colorScheme = light ? "light" : "dark"
+        var l = localStorage.getItem("lumiere") || (matchMedia("(prefers-color-scheme: dark)").matches ? "nuit" : "jour")
+        if (l === "nuit") {
+          document.documentElement.dataset.lumiere = "nuit"
+          document.querySelector('meta[name="theme-color"]').content = "#0c0c0d"
+        }
       } catch (e) {}
     </script>
   </head>

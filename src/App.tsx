@@ -1,90 +1,83 @@
-import { useCallback, useEffect, useState } from "react"
-import Preloader from "./components/Preloader"
-import Cursor from "./components/Cursor"
-import ScrollProgress from "./components/ScrollProgress"
-import Nav from "./components/Nav"
-import Hero from "./components/Hero"
-import Marquee from "./components/Marquee"
-import About from "./components/About"
-import Skills from "./components/Skills"
-import Services from "./components/Services"
-import Projects from "./components/Projects"
-import Gallery from "./components/Gallery"
-import Quote from "./components/Quote"
-import Journey from "./components/Journey"
-import Certifications from "./components/Certifications"
-import Contact from "./components/Contact"
-import Footer from "./components/Footer"
-import { scrollToSection, useGlobalScrollEffects, useSmoothScroll } from "./lib/animations"
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import Chargement from "./accueil/Chargement"
+import { projets } from "./data/projets"
+import { demarrerDefilement } from "./lib/defilement"
+import { getTier } from "./lib/quality"
+import Contact from "./site/Contact"
+import Fiche from "./site/Fiche"
+import Nav from "./site/Nav"
+import Adaptation from "./site/Adaptation"
+import Parcours, { Services } from "./site/Parcours"
+import PassageFixe from "./site/PassageFixe"
+import Projets from "./site/Projets"
+import "./passage/passage.css"
+import "./site/site.css"
+
+const Passage = lazy(() => import("./passage/Passage"))
+const Atelier = lazy(() => import("./atelier"))
+const Labo = lazy(() => import("./lab"))
+
+/** Charge une section lourde seulement quand on s'en approche. */
+function Bientot({ id, children }: { id: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [proche, setProche] = useState(false)
+  useEffect(() => {
+    if (!ref.current) return
+    const vue = new IntersectionObserver(([e]) => e.isIntersecting && setProche(true), { rootMargin: "120% 0px" })
+    vue.observe(ref.current)
+    return () => vue.disconnect()
+  }, [])
+  return (
+    <div ref={ref} id={id} data-bientot={proche ? undefined : ""} style={proche ? undefined : { minHeight: "100svh" }}>
+      {proche && <Suspense fallback={<div data-bientot="" style={{ minHeight: "100svh" }} />}>{children}</Suspense>}
+    </div>
+  )
+}
+
+const depuisAdresse = () => {
+  const id = window.location.hash.match(/^#projet-([\w-]+)$/)?.[1]
+  return id && projets.some((p) => p.id === id && !p.verrou) ? id : null
+}
 
 export default function App() {
-  const [ready, setReady] = useState(false)
-
-  useSmoothScroll()
-  useGlobalScrollEffects(ready)
+  const [tier] = useState(getTier)
+  const [fiche, setFiche] = useState<string | null>(depuisAdresse)
 
   useEffect(() => {
-    document.body.classList.add("is-loading")
-    return () => document.body.classList.remove("is-loading")
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual"
+    return demarrerDefilement()
   }, [])
 
-  useEffect(() => {
-    if (ready) document.body.classList.remove("is-loading")
-  }, [ready])
-
-  // Tous les liens d'ancre passent par le scroll lissé
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented) return
-      const link = (event.target as Element | null)?.closest?.('a[href^="#"]')
-      if (!link) return
-      const href = link.getAttribute("href")
-      if (!href || href.length < 2) return
-      if (!document.querySelector(href)) return
-      event.preventDefault()
-      scrollToSection(href)
-    }
-
-    document.addEventListener("click", onClick)
-    return () => document.removeEventListener("click", onClick)
+  const ouvrirFiche = useCallback((id: string | null) => {
+    setFiche(id)
+    history.replaceState(null, "", id ? `#projet-${id}` : window.location.pathname + window.location.search)
   }, [])
-
-  const handleLoaded = useCallback(() => setReady(true), [])
 
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <div className="grain" aria-hidden="true" />
-
-      <a
-        href="#accueil"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[95] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-ink"
-      >
-        Aller au contenu
+    <>
+      <a href="#projets" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:bg-encre focus:px-4 focus:py-3 focus:text-mur">
+        Aller aux projets
       </a>
-
-      {!ready && <Preloader onDone={handleLoaded} />}
-
-      <Cursor />
-      <ScrollProgress />
+      {tier !== "static" && <Chargement />}
       <Nav />
-    
-      <main className="relative z-10">
-        <Hero ready={ready} />
-        <div className="mt-3 sm:mt-4">
-          <Marquee />
-        </div>
-        <About />
-        <Skills />
+      <main>
+        {tier === "static" ? (
+          <PassageFixe onProjet={ouvrirFiche} />
+        ) : (
+          <Suspense fallback={<div style={{ height: "100svh" }} />}>
+            <Passage tier={tier} onProjet={ouvrirFiche} />
+          </Suspense>
+        )}
+        <Projets onOuvrir={ouvrirFiche} />
+        <Bientot id="atelier"><Atelier /></Bientot>
         <Services />
-        <Projects />
-        <Gallery />
-        <Quote />
-        <Journey />
-        <Certifications />
+        <Adaptation />
+        <Bientot id="labo"><Labo /></Bientot>
+        <Parcours />
         <Contact />
       </main>
-
-      <Footer />
-    </div>
+      <Fiche id={fiche} onChange={ouvrirFiche} />
+      <div className="volet" id="volet" aria-hidden="true" />
+    </>
   )
 }

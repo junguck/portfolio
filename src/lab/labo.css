@@ -1,0 +1,492 @@
+/* La largeur des lettres s'ouvre comme une porte : la variable est typée pour pouvoir s'animer. */
+@property --ouverture {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 50;
+}
+
+.labo {
+  --porte: 17 17 17;
+  --porte-encre: 236 235 233;
+  /* Un battant lourd : départ lent, élan, arrêt doux. */
+  --poids: cubic-bezier(0.66, 0, 0.12, 1);
+  --glisse: cubic-bezier(0.22, 1, 0.36, 1);
+  --rayon: clamp(8rem, 19vw, 18rem);
+  overflow-x: clip;
+}
+
+html[data-lumiere="nuit"] .labo {
+  --porte: 27 27 30;
+  --porte-encre: 241 239 236;
+}
+
+.labo-titre {
+  transition: --ouverture 1.4s var(--glisse);
+}
+
+.labo[data-vue="true"] .labo-titre {
+  --ouverture: 118;
+}
+
+/* ---------- Le mur de portes ---------- */
+
+.labo-mur {
+  --c: clamp(3rem, 4.1vw, 4.5rem);
+  --g: 4px;
+  --l: calc(100cqw - 8 * (var(--c) + var(--g)));
+  position: relative;
+  container-type: inline-size;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  height: clamp(30rem, 72svh, 50rem);
+}
+
+.labo-case {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--l);
+  transform: translateX(calc(var(--i) * (var(--c) + var(--g)) + var(--decale) * (var(--l) - var(--c))));
+  clip-path: inset(0 calc(100% - var(--c)) 0 0);
+  transition:
+    transform 0.95s var(--poids),
+    clip-path 0.95s var(--poids);
+}
+
+.labo-case[data-choisie="true"] {
+  clip-path: inset(0 0 0 0);
+}
+
+.labo-porte {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--c);
+  background: #0a0303;
+  color: rgb(var(--porte-encre));
+  perspective: 26rem;
+  overflow: hidden;
+  text-align: left;
+}
+
+.labo-porte:focus-visible {
+  outline-offset: -5px;
+  z-index: 1;
+}
+
+/* La lumière derrière la porte, visible dès que le battant bouge. */
+.labo-fente {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#ea3b06, #ff5416 45%, #fe7d3b 72%, #fec791);
+  border-radius: 0 60% 0 0 / 0 7% 0 0;
+}
+
+.labo-feuille {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--porte));
+  transform-origin: 0 50%;
+  transition:
+    transform 0.6s var(--glisse),
+    background-color 0.6s ease;
+}
+
+.labo-nom,
+.labo-outil {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.labo-nom {
+  --ouverture: 64;
+  bottom: 1.4rem;
+  font-size: calc(var(--c) * 0.8);
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    --ouverture 0.6s var(--glisse),
+    color 0.4s ease;
+}
+
+.labo-outil {
+  top: 1.4rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.labo-case[data-choisie="true"] .labo-nom {
+  color: rgb(var(--lueur));
+}
+
+@media (hover: hover) {
+  .labo-case:not([data-choisie="true"]) .labo-porte:hover .labo-feuille {
+    transform: rotateY(38deg);
+  }
+  .labo-case:not([data-choisie="true"]) .labo-porte:hover .labo-nom {
+    --ouverture: 96;
+  }
+}
+
+.labo-case:not([data-choisie="true"]) .labo-porte:focus-visible .labo-feuille {
+  transform: rotateY(38deg);
+}
+
+/* ---------- La pièce et son battant ---------- */
+
+.labo-piece {
+  position: absolute;
+  inset: 0 0 0 var(--c);
+  background: rgb(var(--porte));
+}
+
+.labo-arche {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 var(--rayon) 0 0;
+  background: #0a0303;
+  perspective: 90rem;
+  isolation: isolate;
+}
+
+.labo-hote {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.labo-hote:focus-visible {
+  outline-offset: -6px;
+}
+
+/* Certaines bibliothèques bloquent le geste vertical sur leur canvas : la page doit toujours défiler. */
+.labo-hote canvas {
+  touch-action: pan-y !important;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.labo-secours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.labo-lueur {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#ea3b06, #ff5416 45%, #fe7d3b 72%, #fec791);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.labo-battant {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--porte));
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  transition:
+    transform 0.45s var(--poids),
+    visibility 0s;
+}
+
+.labo-poignee {
+  position: absolute;
+  right: 7%;
+  top: 56%;
+  width: clamp(0.8rem, 1.5vw, 1.3rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(var(--lueur));
+}
+
+.labo-piece[data-etat="fermee"] .labo-battant {
+  cursor: pointer;
+}
+
+.labo-piece[data-etat="entrouverte"] .labo-battant {
+  transform: rotateY(13deg);
+  transition: transform 0.7s var(--glisse);
+}
+
+.labo-piece[data-etat="ouverte"] .labo-battant {
+  transform: rotateY(108deg);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 1.25s var(--poids),
+    visibility 0s 1.25s;
+}
+
+.labo-piece[data-etat="ouverte"] .labo-lueur {
+  opacity: 0;
+  transition: opacity 1s ease 0.35s;
+}
+
+/* ---------- La légende ---------- */
+
+.labo-legende {
+  --c: clamp(3rem, 4.1vw, 4.5rem);
+  container-type: inline-size;
+  margin-top: clamp(1.25rem, 2vw, 2rem);
+}
+
+.labo-texte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(2rem, 4.5vw, 5rem);
+  align-items: start;
+  /* La légende se range sous la porte ouverte. */
+  margin-left: calc(min(var(--choix), 5) * (var(--c) + 4px) + var(--c));
+  padding-right: clamp(1.25rem, 3vw, 3rem);
+}
+
+.labo-legende-nom {
+  font-size: clamp(3.2rem, 7.4vw, 7.25rem);
+  line-height: 0.86;
+  animation: labo-ouvrir 1.3s var(--glisse) both;
+}
+
+.labo-legende-corps {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 34rem;
+  animation: labo-paraitre 0.7s ease 0.15s both;
+}
+
+@keyframes labo-ouvrir {
+  from {
+    --ouverture: 50;
+  }
+  to {
+    --ouverture: 92;
+  }
+}
+
+@keyframes labo-paraitre {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Téléphone et tablette tenue droite ---------- */
+
+@media (max-width: 860px) {
+  .labo {
+    --rayon: min(52vw, 20rem);
+  }
+
+  .labo-mur {
+    --scene: clamp(21rem, 56svh, 34rem);
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 3px;
+    height: auto;
+    padding-top: calc(var(--scene) + 3px);
+  }
+
+  .labo-case {
+    display: contents;
+  }
+
+  .labo-porte {
+    position: relative;
+    width: auto;
+    height: 7.75rem;
+    perspective: 18rem;
+  }
+
+  .labo-nom {
+    left: 0;
+    bottom: 0.7rem;
+    font-size: min(8.4vw, 3rem);
+  }
+
+  .labo-outil {
+    display: none;
+  }
+
+  .labo-case[data-choisie="true"] .labo-feuille {
+    background: rgb(var(--lueur));
+  }
+
+  .labo-case[data-choisie="true"] .labo-nom {
+    color: #111;
+  }
+
+  .labo-piece {
+    inset: 0 0 auto 0;
+    height: var(--scene);
+  }
+
+  .labo-arche {
+    perspective: 60rem;
+  }
+
+  .labo-texte {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.9rem;
+    margin-left: 0;
+    padding-inline: 1.25rem;
+  }
+
+  .labo-legende-nom {
+    font-size: clamp(3.6rem, 19vw, 6rem);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 860px) {
+  .labo-texte {
+    padding-inline: 2rem;
+  }
+}
+
+/* ---------- Boutons posés sur une scène ---------- */
+
+.labo-actions {
+  position: absolute;
+  left: clamp(0.75rem, 1.6vw, 1.5rem);
+  bottom: clamp(0.75rem, 1.6vw, 1.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.labo-bouton {
+  min-height: 2.9rem;
+  padding-inline: 1.15rem 1.5rem;
+  background: #111;
+  color: #f1efec;
+  font-size: 1rem;
+}
+
+.labo-bouton:hover {
+  background: #f1efec;
+  color: #111;
+}
+
+/* ---------- Horloge ---------- */
+
+.labo-horloge {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgb(var(--mur));
+}
+
+.labo-vantail {
+  fill: rgb(var(--porte));
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+
+/* ---------- Ligne de temps (Passage, Dominos) ---------- */
+
+.labo-plein {
+  position: absolute;
+  inset: 0;
+}
+
+.labo-reglette {
+  position: absolute;
+  inset: auto clamp(0.75rem, 1.6vw, 1.5rem) clamp(0.75rem, 1.6vw, 1.5rem);
+  height: 2.9rem;
+  background: #111;
+  color: #f1efec;
+}
+
+.labo-reglette i {
+  position: absolute;
+  left: calc(1.25rem + (100% - 2.5rem) * var(--t));
+  top: 50%;
+  width: 2px;
+  height: 0.9rem;
+  margin: -0.45rem 0 0 -1px;
+  background: #8d8984;
+}
+
+.labo-reglette input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 0.875rem;
+  appearance: none;
+  background: linear-gradient(currentColor, currentColor) center / calc(100% - 2.5rem) 2px no-repeat;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.labo-reglette input::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.75rem;
+  height: 2.1rem;
+  border-radius: 0 0.5rem 0 0;
+  background: rgb(var(--lueur));
+}
+
+.labo-reglette input::-moz-range-thumb {
+  width: 0.75rem;
+  height: 2.1rem;
+  border: 0;
+  border-radius: 0 0.5rem 0 0;
+  background: rgb(var(--lueur));
+}
+
+/* Quand une scène a une ligne de temps, ses boutons passent au-dessus. */
+.labo-hote:has(.labo-reglette) + .labo-actions {
+  bottom: calc(clamp(0.75rem, 1.6vw, 1.5rem) + 3.4rem);
+}
+
+/* ---------- Lettres ---------- */
+
+.labo-lettres {
+  isolation: isolate;
+  background: linear-gradient(#f04307, #ff5416 45%, #fe7d3b);
+}
+
+.labo-lettre {
+  position: absolute;
+  cursor: grab;
+  /* Un départ horizontal attrape la lettre ; un départ vertical fait défiler la page. */
+  touch-action: pan-y !important;
+}
+
+.labo-lettre:active {
+  cursor: grabbing;
+}
+
+.labo-lettre svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* La nuit, les scènes sont sombres : boutons clairs, ligne de temps détachée du fond. */
+html[data-lumiere="nuit"] .labo-actions .labo-bouton:not(:hover) {
+  background: #f1efec;
+  color: #111;
+}
+
+html[data-lumiere="nuit"] .labo-reglette {
+  background: #2b2728;
+}
+
+/* Sur le mur de portes noires, le bouton garde une marge de mur autour de lui. */
+.labo-hote:has(.labo-horloge) + .labo-actions .labo-bouton {
+  box-shadow: 0 0 0 0.4rem rgb(var(--mur));
+}
