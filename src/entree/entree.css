@@ -95,7 +95,7 @@
   letter-spacing: -0.02em;
 }
 
-.entree-texte > span { max-width: 28ch; font-size: clamp(1rem, 1.4vw, 1.3rem); line-height: 1.4; }
+.entree-texte > span { max-width: 28ch; text-wrap: balance; font-size: clamp(1rem, 1.4vw, 1.3rem); line-height: 1.4; }
 
 @media (hover: hover) {
   .entree-pan:hover { flex-grow: 1.28; }
@@ -119,6 +119,7 @@
   }
   .entree-porte { height: 100%; align-self: end; }
   .entree-texte { justify-items: center; text-align: center; }
+  .entree-texte > span { max-width: 40ch; }
 }
 
 /* Le choix : sa porte s'ouvre en grand, l'autre s'efface. */

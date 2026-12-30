@@ -5,9 +5,9 @@ import "./entree.css"
 
 type Version = "simple" | "jun"
 
-const VERSIONS: { id: Version; nom: string; texte: string; href: string }[] = [
-  { id: "simple", nom: "Version simple", texte: "Légère et directe, sans 3D. Idéale avec une petite connexion.", href: "/simple/" },
-  { id: "jun", nom: "Version Jun", texte: "Des mondes en 3D, à traverser en défilant.", href: "/?version=jun" },
+const VERSIONS: { id: Version; nom: string; texte: string; langue?: string; href: string }[] = [
+  { id: "simple", nom: "Version simple", texte: "Brève présentation.", href: "/simple/" },
+  { id: "jun", nom: "Version Jun", texte: "Are you ready for what you’re about to see?", langue: "en", href: "/?version=jun" },
 ]
 
 /** L'entrée : deux portes, deux façons de visiter. Rien de lourd n'est chargé avant le choix. */
@@ -53,7 +53,7 @@ export default function Entree({ onJun, preparer }: { onJun: () => void; prepare
           </span>
           <span className="entree-texte">
             <strong>{v.nom}</strong>
-            <span>{v.texte}</span>
+            <span lang={v.langue}>{v.texte}</span>
           </span>
         </a>
       ))}
